@@ -82,6 +82,24 @@ Applied comprehensive patches to handle edge cases and prevent application crash
 - Use `fsync()` to force disk write
 - Atomic move to replace original file
 
+### 9. ✅ Malformed JSON Handling
+**Before:** 500 Internal Server Error on invalid JSON syntax
+**After:** 400 Bad Request with clear error message
+
+**Fix:**
+- Added try/except around `request.json` parsing
+- Returns "Invalid JSON format" with 400 status
+- Prevents server crash on malformed input
+
+### 10. ✅ Missing GET Single Task Endpoint
+**Before:** 405 Method Not Allowed for GET /tasks/<id>
+**After:** 404 Not Found for non-existent tasks, 200 for valid tasks
+
+**Fix:**
+- Added `GET /tasks/<id>` endpoint
+- Returns single task or 404 if not found
+- Completes REST API implementation
+
 ---
 
 ## 📊 Before/After Comparison
@@ -96,6 +114,8 @@ Applied comprehensive patches to handle edge cases and prevent application crash
 | Empty Titles | ✗ ACCEPTED | ✓ REJECTED |
 | Null Values | ✗ Accepted | ✓ REJECTED |
 | Concurrent Writes | ✗ 7 Duplicates | ✓ No Duplicates |
+| Malformed JSON | ✗ 500 Error | ✓ 400 Error |
+| Invalid Task IDs | ✗ 405 Error | ✓ 404 Error |
 | Unicode/Emoji | ✓ Works | ✓ Works |
 | SQL Injection | ✓ Safe | ✓ Safe |
 | Invalid Tags | ✓ Rejected | ✓ Rejected |
@@ -280,9 +300,10 @@ Response:
 
 ## 📌 Summary
 
-**Critical Issues Fixed:** 8
+**Critical Issues Fixed:** 10
 **Security Improvements:** 3
-**New Features:** 2
+**New Features:** 3 (health check, single task GET, malformed JSON handling)
 **Tests Passing:** 38/38 ✅
+**Crash Test Pass Rate:** 100% (all critical tests handled gracefully)
 
 The application is now **significantly more robust** and handles edge cases gracefully without crashing.

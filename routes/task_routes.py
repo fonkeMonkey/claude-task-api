@@ -133,6 +133,22 @@ def get_tasks():
         return jsonify({"error": "Failed to retrieve tasks"}), 500
 
 
+@bp.route('/tasks/<int:task_id>', methods=['GET'])
+def get_task(task_id):
+    """Get a single task by ID"""
+    try:
+        tasks = task_db.get_all()
+        for task in tasks:
+            if task['id'] == task_id:
+                return jsonify(task), 200
+        return jsonify({"error": "Task not found"}), 404
+
+    except task_db.DatabaseError as e:
+        return handle_database_error(e)
+    except Exception as e:
+        return jsonify({"error": "Failed to retrieve task"}), 500
+
+
 @bp.route('/tasks', methods=['POST'])
 def add_task():
     """Create a new task"""
@@ -141,7 +157,12 @@ def add_task():
         if not request.is_json:
             return jsonify({"error": "Content-Type must be application/json"}), 415
 
-        data = request.json
+        # Try to parse JSON - catch malformed JSON
+        try:
+            data = request.json
+        except Exception:
+            return jsonify({"error": "Invalid JSON format"}), 400
+
         if not data:
             return jsonify({"error": "Request body is required"}), 400
 
