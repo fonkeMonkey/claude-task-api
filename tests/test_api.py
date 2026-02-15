@@ -68,7 +68,7 @@ class TestCreateTask:
             json={'title': 'New Task'},
             content_type='application/json'
         )
-        assert response.status_code == 200
+        assert response.status_code == 201  # Changed from 200 to 201 (Created)
         assert response.json['title'] == 'New Task'
         assert response.json['done'] is False
         assert 'id' in response.json
@@ -162,7 +162,7 @@ class TestUpdateTask:
 
     def test_update_task_empty_payload(self, client, temp_db):
         """Test updating with empty payload."""
-        tasks = [{"id": 1, "title": "Task", "done": False}]
+        tasks = [{"id": 1, "title": "Task", "done": False, "tags": []}]
         with open(temp_db, 'w') as f:
             json.dump(tasks, f)
 
@@ -171,9 +171,9 @@ class TestUpdateTask:
             json={},
             content_type='application/json'
         )
-        assert response.status_code == 200
-        assert response.json['title'] == 'Task'
-        assert response.json['done'] is False
+        # Empty payload now returns 400 with validation error
+        assert response.status_code == 400
+        assert 'error' in response.json
 
 
 class TestDeleteTask:

@@ -47,7 +47,7 @@ class TestTaskTags:
             json={'title': 'Buy groceries', 'tags': ['home', 'shopping']},
             content_type='application/json'
         )
-        assert response.status_code == 200
+        assert response.status_code == 201  # Changed from 200 to 201 (Created)
         assert 'tags' in response.json
         assert response.json['tags'] == ['home', 'shopping']
 
@@ -58,7 +58,7 @@ class TestTaskTags:
             json={'title': 'Simple task'},
             content_type='application/json'
         )
-        assert response.status_code == 200
+        assert response.status_code == 201  # Changed from 200 to 201 (Created)
         assert 'tags' in response.json
         assert response.json['tags'] == []
 
