@@ -3,7 +3,8 @@ import json
 import os
 import tempfile
 from main import app
-from services import task_service
+from database import task_db
+import config
 
 
 @pytest.fixture
@@ -20,12 +21,14 @@ def temp_db():
     fd, path = tempfile.mkstemp(suffix='.json')
     os.close(fd)
 
-    original_db = task_service.DB_FILE
-    task_service.DB_FILE = path
+    original_db = config.DB_FILE
+    config.DB_FILE = path
+    task_db.DB_FILE = path
 
     yield path
 
-    task_service.DB_FILE = original_db
+    config.DB_FILE = original_db
+    task_db.DB_FILE = original_db
     if os.path.exists(path):
         os.remove(path)
 
@@ -214,45 +217,45 @@ class TestDeleteTask:
 
 
 class TestTaskService:
-    """Tests for task_service module functions."""
+    """Tests for task_db module functions."""
 
     def test_get_all_empty_file(self, temp_db):
         """Test get_all with non-existent file."""
-        result = task_service.get_all()
+        result = task_db.get_all()
         assert result == []
 
     def test_create_task(self, temp_db):
-        """Test creating a task via service."""
-        task = task_service.create("Test Task")
+        """Test creating a task via database."""
+        task = task_db.create("Test Task")
         assert task['title'] == "Test Task"
         assert task['done'] is False
         assert task['id'] == 1
 
     def test_update_task_service(self, temp_db):
-        """Test updating a task via service."""
-        task_service.create("Original")
-        updated = task_service.update(1, title="Updated", done=True)
+        """Test updating a task via database."""
+        task_db.create("Original")
+        updated = task_db.update(1, title="Updated", done=True)
 
         assert updated['title'] == "Updated"
         assert updated['done'] is True
 
     def test_update_nonexistent_task(self, temp_db):
         """Test updating non-existent task returns None."""
-        result = task_service.update(999, title="Test")
+        result = task_db.update(999, title="Test")
         assert result is None
 
     def test_delete_task_service(self, temp_db):
-        """Test deleting a task via service."""
-        task_service.create("Task to Delete")
-        deleted = task_service.delete(1)
+        """Test deleting a task via database."""
+        task_db.create("Task to Delete")
+        deleted = task_db.delete(1)
 
         assert deleted is not None
         assert deleted['id'] == 1
-        assert task_service.get_all() == []
+        assert task_db.get_all() == []
 
     def test_delete_nonexistent_task(self, temp_db):
         """Test deleting non-existent task returns None."""
-        result = task_service.delete(999)
+        result = task_db.delete(999)
         assert result is None
 
 
